@@ -1,7 +1,7 @@
 {
   "domain": "sportbm",
   "name": "SportBM (klub sportowy)",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "documentation": "https://github.com/Dezeusik/ha-sportbm",
   "issue_tracker": "https://github.com/Dezeusik/ha-sportbm/issues",
   "codeowners": [

@@ -3,28 +3,28 @@
     "step": {
       "user": {
         "title": "SportBM",
-        "description": "Dane logowania do app.sportbm.com (konto rodzica).\n\n{details}",
+        "description": "SportBM wymaga weryfikacji przy logowaniu, więc logujesz się sam, a integracja korzysta z Twojej sesji.\n\n1. Otwórz [app.sportbm.com]({login_url}) w przeglądarce na komputerze i zaloguj się normalnie (z weryfikacją).\n2. Otwórz narzędzia deweloperskie: Chrome/Edge – Cmd+Opt+I (Mac) lub F12, zakładka **Application** → **Cookies**; Safari – Programowanie → Pokaż inspektora → **Przechowywanie** → **Ciasteczka**.\n3. Wybierz https://app.sportbm.com, skopiuj **wartość** ciasteczka `sessionid` i wklej poniżej.\n\nNie wylogowuj się potem w przeglądarce – wylogowanie unieważnia sesję. Gdy sesja wygaśnie, HA poprosi o nowe ciasteczko.\n\n{details}",
         "data": {
-          "email": "E-mail",
-          "password": "Hasło",
+          "session_cookie": "Ciasteczko sessionid",
           "scan_minutes": "Odświeżanie co (min)"
         }
       },
       "reauth_confirm": {
-        "title": "SportBM – podaj hasło ponownie",
-        "description": "{details}",
+        "title": "SportBM – zaloguj się ponownie",
+        "description": "Sesja SportBM wygasła albo integracja potrzebuje ręcznego logowania.\n\n1. Otwórz [app.sportbm.com]({login_url}) w przeglądarce na komputerze i zaloguj się normalnie (z weryfikacją).\n2. Otwórz narzędzia deweloperskie: Chrome/Edge – Cmd+Opt+I (Mac) lub F12, zakładka **Application** → **Cookies**; Safari – Programowanie → Pokaż inspektora → **Przechowywanie** → **Ciasteczka**.\n3. Wybierz https://app.sportbm.com, skopiuj **wartość** ciasteczka `sessionid` i wklej poniżej.\n\nNie wylogowuj się potem w przeglądarce – wylogowanie unieważnia sesję. Gdy sesja wygaśnie, HA poprosi o nowe ciasteczko.\n\n{details}",
         "data": {
-          "password": "Hasło"
+          "session_cookie": "Ciasteczko sessionid"
         }
       }
     },
     "error": {
-      "auth": "Nieprawidłowy e-mail lub hasło – szczegóły nad formularzem",
+      "auth": "Sesja nieważna lub wygasła – zaloguj się ponownie i skopiuj świeże sessionid",
+      "cookie_format": "To nie wygląda na wartość sessionid – skopiuj samą wartość (ciąg liter i cyfr)",
       "connect": "Nie udało się połączyć z SportBM – szczegóły nad formularzem"
     },
     "abort": {
       "already_configured": "To konto jest już dodane",
-      "reauth_successful": "Hasło zaktualizowane"
+      "reauth_successful": "Sesja zaktualizowana – dane wracają"
     }
   },
   "options": {

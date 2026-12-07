@@ -1,6 +1,7 @@
 from __future__ import annotations
 from datetime import timedelta
 import logging
+import re
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.storage import Store
@@ -62,6 +63,48 @@ class SportBMCoordinator(DataUpdateCoordinator):
             if not first:
                 for it in reversed(items):
                     if it["id"] not in known and not (ev == EVENT_MESSAGE and it["przeczytana"]):
-                        self.hass.bus.async_fire(ev, {**it, "klub": data["klub"]})
+                        payload = {**it, "klub": data["klub"]}
+                        if ev == EVENT_NOTIFICATION:
+                            payload = self._enrich_name(payload, data)
+                        self.hass.bus.async_fire(ev, payload)
             self._seen[key] = sorted(known | {it["id"] for it in items})[-500:]
         self._seen["init"] = True
+
+    def _enrich_name(self, it: dict, data: dict) -> dict:
+        """Dla powiadomień o obecności/nieobecności SportBM bywa pomijane imię zawodnika
+        w treści — dokładamy je, dopasowując wydarzenie i termin do rekordu frekwencji."""
+        try:
+            akcja = it.get("akcja") or ""
+            tresc = it.get("tresc") or ""
+            if "zawodnik" not in tresc:
+                return it
+            if "presence" in akcja:
+                want = "obecny"
+            elif "absence" in akcja:
+                want = "nieobecny"
+            else:
+                return it
+            nxt = re.search(r"zawodnik:?\s+(\S+)", tresc)
+            if nxt and nxt.group(1)[:1].isupper():
+                return it  # imię już jest w treści
+            nm = re.search(r"wydarzeni[ua]:\s*(.+?)\s*\(", tresc)
+            dm = re.search(r"(\d{2})\.(\d{2})\.(\d{4}).{0,8}?(\d{2}:\d{2})", tresc)
+            if not nm or not dm:
+                return it
+            ev_name = nm.group(1).strip()
+            d, mo, y, hm = dm.group(1), dm.group(2), dm.group(3), dm.group(4)
+            found: list[str] = []
+            for e in data.get("treningi") or []:
+                if (e.get("nazwa") or "").strip() != ev_name or e.get("obecnosc") != want:
+                    continue
+                st = str(e.get("start") or "")
+                if f"{y}-{mo}-{d}" in st and hm in st:
+                    kto = (e.get("kto") or "").strip()
+                    if kto and kto not in found:
+                        found.append(kto)
+            if found:
+                who = " i ".join(found)
+                it = {**it, "tresc": re.sub(r"(zawodnik:?)\s*", r"\1 " + who + " ", tresc, count=1)}
+        except Exception:  # noqa: BLE001
+            pass
+        return it
