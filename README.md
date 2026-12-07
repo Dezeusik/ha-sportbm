@@ -1,7 +1,7 @@
 # SportBM → Home Assistant (nieoficjalna integracja)
 
 Integracja dla rodziców korzystających z **SportBM** (app.sportbm.com): treningi, obecności, płatności,
-wiadomości i powiadomienia klubu. Korzysta z tego samego API co aplikacja webowa i loguje się e-mailem i hasłem.
+wiadomości i powiadomienia klubu. Korzysta z tego samego API co aplikacja webowa, na sesji, którą otwierasz sam w przeglądarce.
 Każdy zawodnik z konta ma własne urządzenie w HA.
 
 > Projekt prywatny, niezwiązany z sportbm sp. z o.o. Używaj tylko z własnym kontem.
@@ -11,7 +11,17 @@ Każdy zawodnik z konta ma własne urządzenie w HA.
 HACS → ⋮ → *Custom repositories* → `https://github.com/Dezeusik/ha-sportbm` (Integration) → pobierz „SportBM” →
 Ustawienia → Urządzenia i usługi → Dodaj integrację → **SportBM**. Domyślnie dane odświeżają się co 15 min, minimum to 10.
 
-Test bez HA: `curl -sL https://raw.githubusercontent.com/Dezeusik/ha-sportbm/main/tools/test_login.py | python3 - twoj@email`
+## Logowanie (od wersji 0.2.0)
+Od grudnia 2026 logowanie na app.sportbm.com wymaga weryfikacji Cloudflare Turnstile, więc integracja
+**nie loguje się sama i nie przechowuje hasła**. Logujesz się w przeglądarce, a integracji podajesz ciasteczko sesji:
+
+1. Zaloguj się na [app.sportbm.com](https://app.sportbm.com) w przeglądarce na komputerze.
+2. Otwórz narzędzia deweloperskie (Chrome: Cmd+Opt+I / F12 → **Application** → **Cookies** → `https://app.sportbm.com`).
+3. Skopiuj wartość ciasteczka **`sessionid`** i wklej ją w formularzu integracji.
+
+Nie wylogowuj się potem w tej przeglądarce – wylogowanie unieważnia sesję. Gdy sesja wygaśnie, HA pokaże powiadomienie
+„SportBM – zaloguj się ponownie” i wystarczy wkleić nowe `sessionid`. Odświeżone przez serwer ciasteczko integracja
+zapisuje sama. Przy aktualizacji z 0.1.x HA od razu poprosi o ciasteczko, a zapisane wcześniej hasło jest usuwane.
 
 ## Encje
 **Każdy zawodnik:** Następny trening (czas; nazwa, miejsce, godziny), Treningi w 7 dni, Frekwencja %,

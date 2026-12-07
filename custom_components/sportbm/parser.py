@@ -7,7 +7,10 @@ from typing import Any
 ATT = {"present": "obecny", "absent": "nieobecny", "unknown": "zaplanowany", "absence_reported": "nieobecność zgłoszona"}
 ACTIONS = {"payment_occurrence_created": "nowa płatność", "payment_occurrence_paid": "płatność zaksięgowana",
            "message_notification": "nowa wiadomość", "event_occurrence_revoked": "trening odwołany",
-           "event_occurrence_created": "nowy trening", "event_occurrence_changed": "zmiana treningu"}
+           "event_occurrence_created": "nowy trening", "event_occurrence_changed": "zmiana treningu",
+           "presence_from_absence": "obecność w wydarzeniu", "presence_reported": "obecność zgłoszona",
+           "absence_not_reported": "nieobecność w wydarzeniu", "absence_reported": "nieobecność zgłoszona",
+           "absence_changed": "zmiana nieobecności"}
 
 
 def text(v: Any, n: int = 500) -> str:

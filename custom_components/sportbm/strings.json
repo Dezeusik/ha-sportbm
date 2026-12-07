@@ -3,37 +3,37 @@
     "step": {
       "user": {
         "title": "SportBM",
-        "description": "Dane logowania do app.sportbm.com (konto rodzica).\n\n{details}",
+        "description": "SportBM requires a verification at login, so you log in yourself and the integration uses your session.\n\n1. Open [app.sportbm.com]({login_url}) in a desktop browser and log in normally (with the verification).\n2. Open developer tools: Chrome/Edge – Cmd+Opt+I or F12, **Application** → **Cookies**; Safari – Develop → Show Web Inspector → **Storage** → **Cookies**.\n3. Select https://app.sportbm.com, copy the **value** of the `sessionid` cookie and paste it below.\n\nDo not log out in the browser afterwards – that invalidates the session. When it expires, HA will ask for a new cookie.\n\n{details}",
         "data": {
-          "email": "E-mail",
-          "password": "Hasło",
-          "scan_minutes": "Odświeżanie co (min)"
+          "session_cookie": "sessionid cookie",
+          "scan_minutes": "Refresh every (min)"
         }
       },
       "reauth_confirm": {
-        "title": "SportBM – podaj hasło ponownie",
-        "description": "{details}",
+        "title": "SportBM – log in again",
+        "description": "The SportBM session expired or the integration needs a manual login.\n\n1. Open [app.sportbm.com]({login_url}) in a desktop browser and log in normally (with the verification).\n2. Open developer tools: Chrome/Edge – Cmd+Opt+I or F12, **Application** → **Cookies**; Safari – Develop → Show Web Inspector → **Storage** → **Cookies**.\n3. Select https://app.sportbm.com, copy the **value** of the `sessionid` cookie and paste it below.\n\nDo not log out in the browser afterwards – that invalidates the session. When it expires, HA will ask for a new cookie.\n\n{details}",
         "data": {
-          "password": "Hasło"
+          "session_cookie": "sessionid cookie"
         }
       }
     },
     "error": {
-      "auth": "Nieprawidłowy e-mail lub hasło – szczegóły nad formularzem",
-      "connect": "Nie udało się połączyć z SportBM – szczegóły nad formularzem"
+      "auth": "Session invalid or expired – log in again and copy a fresh sessionid",
+      "cookie_format": "That does not look like a sessionid value – copy only the value",
+      "connect": "Could not connect to SportBM – details above the form"
     },
     "abort": {
-      "already_configured": "To konto jest już dodane",
-      "reauth_successful": "Hasło zaktualizowane"
+      "already_configured": "This account is already configured",
+      "reauth_successful": "Session updated"
     }
   },
   "options": {
     "step": {
       "init": {
-        "title": "SportBM – ustawienia",
-        "description": "Jak często sprawdzać SportBM (minimum 10 minut).",
+        "title": "SportBM – options",
+        "description": "How often to poll SportBM (minimum 10 minutes).",
         "data": {
-          "scan_minutes": "Odświeżanie co (min)"
+          "scan_minutes": "Refresh every (min)"
         }
       }
     }
