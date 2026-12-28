@@ -6,6 +6,7 @@ i przekazuje integracji ciasteczko sesji (sessionid). Gdy sesja wygaśnie,
 HA prosi o ponowne podanie ciasteczka (reauth).
 """
 from __future__ import annotations
+import json
 import logging
 import re
 from typing import Any
@@ -29,8 +30,26 @@ class SportBMError(Exception):
 
 
 def parse_cookie(raw: str) -> dict[str, str]:
-    """Przyjmuje samą wartość sessionid albo cały nagłówek Cookie (`a=b; sessionid=...`)."""
-    raw = (raw or "").strip().strip('"').strip("'")
+    """Przyjmuje token z logowania (auth_token / "Token ..." / "Bearer ..." / JSON z logowania)
+    albo samą wartość sessionid, albo cały nagłówek Cookie."""
+    raw = (raw or "").strip()
+    if raw.startswith("{"):
+        try:
+            j = json.loads(raw)
+            raw = str(j.get("auth_token") or j.get("token") or j.get("key") or j.get("access") or "")
+        except ValueError:
+            m = re.search(r'"(?:auth_token|token|key|access)"\s*:\s*"([^"\s]+)', raw)
+            raw = m.group(1) if m else ""
+    raw = raw.strip().strip('"').strip("'")
+    if raw.lower().startswith("authorization:"):
+        raw = raw[14:].strip()
+    m = re.fullmatch(r"(Token|Bearer|JWT)\s+(\S+)", raw, re.I)
+    if m:
+        return {"auth_token": m.group(2), "auth_scheme": m.group(1).capitalize() if m.group(1).lower() != "jwt" else "JWT"}
+    if re.fullmatch(r"eyJ[\w-]+\.[\w-]+\.[\w-]+", raw):
+        return {"auth_token": raw, "auth_scheme": "Bearer"}
+    if re.fullmatch(r"[0-9a-fA-F]{40,64}", raw):
+        return {"auth_token": raw}
     if raw.lower().startswith("cookie:"):
         raw = raw[7:].strip()
     if "=" not in raw:
@@ -46,10 +65,22 @@ def parse_cookie(raw: str) -> dict[str, str]:
 class SportBMClient:
     def __init__(self, session: aiohttp.ClientSession, cookies: dict[str, str]) -> None:
         self._s = session
-        self._s.cookie_jar.update_cookies(cookies, URL(BASE_URL))
+        self._token = cookies.get("auth_token")
+        self._scheme = cookies.get("auth_scheme") or "Token"
+        if self._token:
+            self._headers = {**HEADERS, "Authorization": f"{self._scheme} {self._token}"}
+        else:
+            self._headers = HEADERS
+            self._s.cookie_jar.update_cookies({k: v for k, v in cookies.items() if k in _KEEP}, URL(BASE_URL))
+
+    def set_scheme(self, scheme: str) -> None:
+        self._scheme = scheme
+        self._headers = {**HEADERS, "Authorization": f"{scheme} {self._token}"}
 
     def cookies(self) -> dict[str, str]:
         """Aktualne ciasteczka (serwer może odświeżyć sessionid – wtedy zapisujemy nowe)."""
+        if self._token:
+            return {"auth_token": self._token, "auth_scheme": self._scheme}
         jar = self._s.cookie_jar.filter_cookies(URL(BASE_URL))
         return {k: jar[k].value for k in _KEEP if k in jar}
 
@@ -60,7 +91,7 @@ class SportBMClient:
         return me
 
     async def get(self, path: str, params: dict | None = None) -> Any:
-        async with self._s.get(BASE_URL + path, params=params, headers=HEADERS,
+        async with self._s.get(BASE_URL + path, params=params, headers=self._headers,
                                timeout=aiohttp.ClientTimeout(total=30)) as r:
             if r.status in (401, 403):
                 raise SportBMAuthError(f"{path}: HTTP {r.status} – sesja wygasła, zaloguj się ponownie")

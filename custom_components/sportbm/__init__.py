@@ -27,7 +27,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     @callback
     def _persist_cookies() -> None:
         cur = client.cookies()
-        if cur.get("sessionid") and cur != entry.data.get(CONF_COOKIE):
+        if (cur.get("sessionid") or cur.get("auth_token")) and cur != entry.data.get(CONF_COOKIE):
             hass.config_entries.async_update_entry(entry, data={**entry.data, CONF_COOKIE: cur})
 
     entry.async_on_unload(coord.async_add_listener(_persist_cookies))

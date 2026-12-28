@@ -23,6 +23,12 @@ Nie wylogowuj się potem w tej przeglądarce – wylogowanie unieważnia sesję.
 „SportBM – zaloguj się ponownie” i wystarczy wkleić nowe `sessionid`. Odświeżone przez serwer ciasteczko integracja
 zapisuje sama. Przy aktualizacji z 0.1.x HA od razu poprosi o ciasteczko, a zapisane wcześniej hasło jest usuwane.
 
+### Token z logowania (od wersji 0.3.0)
+Zamiast `sessionid` możesz wkleić token, który dostajesz przy logowaniu (`auth_token`). Integracja przyjmuje
+samą wartość, cały fragment `{"auth_token": "..."}`, a także `Token ...` / `Bearer ...`. Rozpoznaje format sama
+i wysyła token w nagłówku `Authorization`, tak jak aplikacja. Token zwykle obowiązuje do wylogowania,
+więc nie trzeba go wymieniać co kilka tygodni jak `sessionid`. Nadal logujesz się sam – integracja nie przechowuje hasła.
+
 ## Encje
 **Każdy zawodnik:** Następny trening (czas; nazwa, miejsce, godziny), Treningi w 7 dni, Frekwencja %,
 Ostatni trening (obecny/nieobecny), Do zapłaty (zł; lista nieopłaconych), czujnik binarny Trening dziś.
