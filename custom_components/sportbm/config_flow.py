@@ -27,7 +27,17 @@ class SportBMFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return {}, [], {}, "cookie_format", ""
         c = SportBMClient(async_create_clientsession(self.hass), cookies)
         try:
-            me = await c.me()
+            if "auth_token" in cookies and "auth_scheme" not in cookies:
+                for sch in ("Token", "Bearer"):
+                    c.set_scheme(sch)
+                    try:
+                        me = await c.me()
+                        break
+                    except SportBMAuthError:
+                        if sch == "Bearer":
+                            raise
+            else:
+                me = await c.me()
             roles = await c.get_all("api/player/players/")
         except SportBMAuthError as e:
             return {}, [], {}, "auth", str(e)
